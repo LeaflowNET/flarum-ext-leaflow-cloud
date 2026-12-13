@@ -1,0 +1,34 @@
+.LeaflowFeed {
+  h2 { margin: 0 0 16px; font-size: 18px; }
+  ul { list-style: none; margin: 0 0 20px; padding: 0; }
+  li { border-bottom: 1px solid var(--control-bg); }
+  li a {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 8px;
+    color: var(--text-color);
+    &:hover, &:focus { background: var(--control-bg); text-decoration: none; }
+  }
+  strong { overflow-wrap: anywhere; font-size: 15px; }
+  span { color: var(--muted-color); white-space: nowrap; }
+}
+
+.Leaflow-end {
+  padding: 20px 0 32px;
+  color: var(--muted-color);
+  text-align: center;
+  overflow-anchor: none;
+  min-height: 92px;
+  .Button { min-height: 44px; }
+}
+ .Leaflow-followControls { display: inline-flex; gap: 6px; flex-wrap: wrap; vertical-align: middle; }
+.TagHero .Leaflow-followControls { margin-top: 12px; justify-content: center; }
+.UserCard-controls .Leaflow-followControls { margin-inline-end: 6px; }
+.UserCard--popover .Leaflow-followControls { display: inline-grid; }
+.Leaflow-labels { margin-top: 6px; summary { cursor: pointer; } }
+.Leaflow-checkFeedback { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+@media (max-width: 600px) {
+  .UserCard-controls .Leaflow-followControls { display: inline-grid; margin: 4px 0; }
+}

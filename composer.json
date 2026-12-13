@@ -1,0 +1,34 @@
+{
+    "name": "leaflow/flarum-cloud",
+    "type": "flarum-extension",
+    "description": "Independent Leaflow recommendations and content moderation for Flarum.",
+    "license": "proprietary",
+    "homepage": "https://leaflow.cloud",
+    "keywords": ["flarum", "recommendations", "moderation", "leaflow"],
+    "suggest": {
+        "flarum/gdpr": "Also queue recommendation profile removal when a member is erased."
+    },
+    "require": {
+        "php": "^8.3",
+        "ext-mbstring": "*",
+        "ext-sodium": "*",
+        "flarum/approval": "^2.0",
+        "flarum/core": "^2.0",
+        "flarum/flags": "^2.0",
+        "flarum/likes": "^2.0",
+        "flarum/subscriptions": "^2.0",
+        "flarum/tags": "^2.0",
+        "guzzlehttp/guzzle": "^7.0"
+    },
+    "autoload": {
+        "psr-4": {"Leaflow\\Cloud\\": "src/"}
+    },
+    "extra": {
+        "flarum-extension": {
+            "title": "Leaflow Cloud",
+            "category": "feature",
+            "optional-dependencies": ["flarum/gdpr"],
+            "icon": {"name": "fas fa-leaf", "backgroundColor": "#187659", "color": "#ffffff"}
+        }
+    }
+}

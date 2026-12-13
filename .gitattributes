@@ -1,0 +1,10 @@
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/tools export-ignore
+/js/src export-ignore
+/js/node_modules export-ignore
+/js/dist/*.map export-ignore
+/js/*.js export-ignore
+/js/*.json export-ignore
+
+/js/dist/*.js linguist-generated=true
