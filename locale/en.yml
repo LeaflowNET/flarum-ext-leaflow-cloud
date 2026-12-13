@@ -52,7 +52,8 @@ leaflow-cloud:
     unauthorized: 'The service rejected the new token. Check the service account.'
     credentials: 'Configure a valid Leaflow service account first.'
     feed: 'Recommended discussions'
-    feed_help: 'Enabling recommendations starts a full sync of public discussion IDs, titles, author IDs, publication dates, topics and tags. Review your privacy notice first.'
+    feed_size: 'Consider trying recommendations once you have around 100 public discussions and regular activity. Smaller forums can start with Latest. Disabling recommendations leaves existing cloud data in place.'
+    feed_help: 'Recommendations send data to Leaflow. This includes all public discussion IDs, titles, author IDs, dates, topics and tags, plus member IDs or guest session hashes, reading activity and interactions. Post bodies are excluded. Update your privacy notice before enabling.'
     dataset: 'Recommendation dataset'
     dataset_id: 'Recommendation dataset ID'
     dataset_help: 'Use a dedicated dataset for this forum. Skip this for moderation alone.'
@@ -74,7 +75,7 @@ leaflow-cloud:
     create_failed: 'Could not confirm creation. Check the dataset list before trying again.'
     invalid_dataset: 'Select, create or enter a valid dataset ID before enabling recommendations.'
     moderation: 'Asynchronous moderation'
-    moderation_help: 'Check selected content in the background. Publish new posts or replace existing text only after approval. Includes restricted tags, excludes images.'
+    moderation_help: 'Moderation sends selected titles, post text and rules to Leaflow, including restricted sections. Image files are excluded. New posts and edits appear after approval.'
     worker_paused: 'Moderation paused'
     worker_retry: 'Retrying failed tasks'
     worker_busy: 'Processing reviews'
@@ -186,16 +187,7 @@ leaflow-cloud:
     follow_failed: 'Could not save your preference. Please try again.'
     for_you: 'For you'
     fallback: 'Recommendations are unavailable. Showing latest replies.'
-    read_next: 'Recommended next'
-    open: 'Open discussion'
     continue: 'Scroll down to read the next discussion'
-    read_replies: 'Read more replies'
     end: 'You have reached the end'
     retry: 'Could not load. Retry'
-    recommended: Recommended
-    all: All discussions
-    more: Load more
-    replies: "{count} replies"
-    empty: No more recommendations yet.
-    unavailable: Recommendations are currently unavailable.
     pending_edit: Your edit is awaiting review. The previous version remains visible.

@@ -22,8 +22,7 @@ return [
     (new Extend\Frontend('admin'))->js(__DIR__.'/js/dist/admin.js')->css(__DIR__.'/admin.less'),
     (new Extend\Frontend('forum'))
         ->js(__DIR__.'/js/dist/forum.js')
-        ->css(__DIR__.'/forum.less')
-        ->route('/recommended', 'leaflow.recommended'),
+        ->css(__DIR__.'/forum.less'),
     (new Extend\ApiResource(Flarum\Api\Resource\PostResource::class))->fields($pendingEdit),
     (new Extend\ApiResource(Flarum\Api\Resource\DiscussionResource::class))->fields($pendingEdit),
     (new Extend\Settings())
@@ -48,10 +47,10 @@ return [
         ->post('/leaflow/account', 'leaflow.account.save', AccountController::class)
         ->post('/leaflow/account/check', 'leaflow.account.check', AccountController::class)
         ->delete('/leaflow/account', 'leaflow.account.remove', AccountController::class)
-        ->get('/leaflow/interests/{id}', 'leaflow.interests', Leaflow\Cloud\Interests::class)
-        ->post('/leaflow/interests/{id}', 'leaflow.interests.change', Leaflow\Cloud\Interests::class)
-        ->get('/leaflow/authors/{id}', 'leaflow.author', Leaflow\Cloud\AuthorController::class)
-        ->post('/leaflow/authors/{id}', 'leaflow.author.change', Leaflow\Cloud\AuthorController::class)
+        ->get('/leaflow/interests/{id}', 'leaflow.interests', Leaflow\Cloud\PreferenceController::class)
+        ->post('/leaflow/interests/{id}', 'leaflow.interests.change', Leaflow\Cloud\PreferenceController::class)
+        ->get('/leaflow/authors/{id}', 'leaflow.author', Leaflow\Cloud\PreferenceController::class)
+        ->post('/leaflow/authors/{id}', 'leaflow.author.change', Leaflow\Cloud\PreferenceController::class)
         ->post('/leaflow/reaction', 'leaflow.reaction', FeedController::class)
         ->post('/leaflow/feed', 'leaflow.feed', FeedController::class)
         ->post('/leaflow/feedback', 'leaflow.feedback', FeedController::class),

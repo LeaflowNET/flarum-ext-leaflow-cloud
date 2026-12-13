@@ -32,6 +32,24 @@ final class EventDelivery
         return $id;
     }
 
+    // Only the latest native state needs delivery. A new event ID protects it from an older response.
+    public function state(int $user, string $item, string $kind, bool $enabled, ?string $token): void
+    {
+        $dataset = $this->options->dataset();
+        $viewer = 'u:'.$user;
+        $id = bin2hex(random_bytes(16));
+        $body = [
+            'id' => $id, 'user_id' => $viewer, 'item_id' => $item, 'type' => ($enabled ? '' : 'un').$kind,
+            'revision' => (int) (microtime(true) * 1000000),
+        ];
+        if ($token) $body['attribution_token'] = $token;
+        $this->db->table('leaflow_events')->upsert([[
+            'id' => $id, 'state_key' => "$dataset/$viewer/$kind/$item", 'dataset' => $dataset,
+            'viewer' => $viewer, 'kind' => 'feedback', 'item' => $item, 'payload' => json_encode($body, JSON_THROW_ON_ERROR),
+            'created' => time(), 'available' => time(), 'attempts' => 0,
+        ]], ['state_key'], ['id', 'payload', 'created', 'available', 'attempts']);
+    }
+
     public function merge(string $guest, string $member): void
     {
         if (!preg_match('/^g:[a-f0-9]{64}$/D', $guest)) return;
@@ -42,17 +60,13 @@ final class EventDelivery
     {
         $user = (int) $event->user->id;
         if (!$user) return;
-        foreach (['leaflow_follows', 'leaflow_reactions', 'leaflow_mutes', 'leaflow_interests'] as $table) {
-            $this->db->table($table)->where('user_id', $user)->delete();
-        }
+        $this->db->table('leaflow_preferences')->where('user_id', $user)->delete();
+        $this->db->table('leaflow_preferences')->where('dimension', 'authors')->where('target', $user)
+            ->update(['enabled' => false, 'available' => time(), 'event' => bin2hex(random_bytes(16))]);
         $viewer = 'u:'.$user;
         $this->db->table('leaflow_events')->where('viewer', $viewer)->delete();
         if (ServiceAccount::isUuid($this->options->dataset())) {
             $this->add($viewer, 'erase', 'reset', []);
-        }
-        foreach (['leaflow_follows' => ['kind','author'], 'leaflow_mutes' => ['dimension','authors']] as $table => [$field, $type]) {
-            $this->db->table($table)->where($field, $type)->where('target', $user)
-                ->update(['enabled' => false, 'available' => time(), 'event' => bin2hex(random_bytes(16))]);
         }
     }
 
@@ -95,10 +109,15 @@ final class EventDelivery
         return (bool) $this->rows()->where('id', $row->id)->where('available', '<=', time())->update(['available' => time() + 90]);
     }
 
-    public function flush(?array $ids = null): int
+    public function flushLike(int $user, string $item): void
+    {
+        $this->flush($this->options->dataset()."/u:$user/like/$item");
+    }
+
+    private function flush(?string $stateKey = null): int
     {
         $query = $this->rows()->where('kind', 'feedback')->where('available', '<=', time());
-        if ($ids !== null) $query->whereIn('id', $ids);
+        if ($stateKey !== null) $query->where('state_key', $stateKey);
         // Shrink retry batches to isolate invalid events.
         $attempts = (clone $query)->min('attempts');
         if ($attempts === null) return 0;
@@ -129,7 +148,9 @@ final class EventDelivery
             $this->retry($rows, $e);
             return;
         }
-        foreach ($rows as $row) $this->cache->put('leaflow.sent.'.$row->id, true, 86400);
+        foreach ($rows as $row) {
+            if (!$row->state_key) $this->cache->put('leaflow.sent.'.$row->id, true, 86400);
+        }
         $this->rows()->whereIn('id', array_column($rows, 'id'))->delete();
     }
 
@@ -138,7 +159,7 @@ final class EventDelivery
         $this->log->warning('Leaflow event delivery failed', ['status' => $error->getCode(), 'count' => count($rows)]);
         foreach ($rows as $row) {
             $record = $this->rows()->where('id', $row->id);
-            if ($row->kind === 'feedback' && $row->created < time() - 86400) {
+            if ($row->kind === 'feedback' && !$row->state_key && $row->created < time() - 86400) {
                 $record->delete();
                 continue;
             }

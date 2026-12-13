@@ -22,8 +22,7 @@ final class FeedController implements RequestHandlerInterface
         private Repository $cache,
         private SlugManager $slugs,
         private LoggerInterface $log,
-        private Reactions $reactions,
-        private Mutes $mutes,
+        private Preferences $preferences,
         private EventDelivery $delivery,
         private \Illuminate\Contracts\Events\Dispatcher $events,
     ) {}
@@ -58,7 +57,7 @@ final class FeedController implements RequestHandlerInterface
                 if (!$current || $actor->isGuest()) {
                     return new EmptyResponse(403);
                 }
-                $this->reactions->send((int) $actor->id, $current);
+                $this->delivery->flushLike((int) $actor->id, $current);
                 return new EmptyResponse(204);
             }
             if ($current !== null && (!$this->options->continuous() || !Catalog::visible($actor)->whereKey($current)->exists())) {
@@ -70,7 +69,7 @@ final class FeedController implements RequestHandlerInterface
 
             return $this->page($actor, $user, $data['session'], $current, (int) ($data['limit'] ?? 20));
         } catch (\Throwable $e) {
-            $this->log->warning('Leaflow recommendations unavailable', ['exception_type' => get_class($e)]);
+            $this->log->warning('Leaflow recommendations unavailable', ['exception_type' => get_class($e), 'status' => (int) $e->getCode()]);
             return new JsonResponse(['unavailable' => true, 'items' => []], 503);
         }
     }
@@ -119,7 +118,7 @@ final class FeedController implements RequestHandlerInterface
             }
             $query = Catalog::visible($actor)->whereIn('discussions.id', array_keys($pending));
             if (!$actor->isGuest()) {
-                $this->mutes->filter($query, $actor->id);
+                $this->preferences->filter($query, $actor->id);
                 $query->whereNotIn('discussions.id', fn ($sub) => $sub->select('discussion_id')->from('discussion_user')
                     ->where('user_id', $actor->id)->where('subscription', 'ignore'));
             }
@@ -132,11 +131,11 @@ final class FeedController implements RequestHandlerInterface
                 if (!$discussion = $discussions->get($id)) continue;
                 $receipt = bin2hex(random_bytes(16));
                 $this->cache->put($this->receiptKey($user, $receipt), ['item_id' => (string) $id, 'attribution_token' => $token], 1800);
-                $items[] = [
-                    'id' => $id, 'title' => $discussion->title, 'receipt' => $receipt,
-                    'slug' => $this->slugs->forResource(Discussion::class)->toSlug($discussion),
-                    'replies' => max(0, $discussion->comment_count - 1),
-                ];
+                $item = ['id' => $id, 'receipt' => $receipt];
+                if ($current) {
+                    $item['slug'] = $this->slugs->forResource(Discussion::class)->toSlug($discussion);
+                }
+                $items[] = $item;
             }
         }
         $this->cache->put($cacheKey, ['seen' => array_slice($seen, -1000), 'pending' => $current ? [] : $pending], 1800);

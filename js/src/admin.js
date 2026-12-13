@@ -435,6 +435,7 @@ class CloudPage extends ExtensionPage {
             <section className="Leaflow-settingsSection">
               {toggle('feed', this.feed)}
               <p>{t('feed_help')}</p>
+              <p>{t('feed_size')}</p>
               {(this.feed() === '1' || this.dataset()) && this.datasetSection()}
               {this.feed() === '1' && <div className="Leaflow-options">
                 {toggle('default_sort', this.defaultSort)}

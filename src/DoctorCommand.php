@@ -40,13 +40,13 @@ final class DoctorCommand extends AbstractCommand
             $check($this->extensions->isEnabled('flarum-'.$extension), 'flarum-'.$extension.' enabled');
         }
         $schema = $this->db->getSchemaBuilder();
-        foreach (['items', 'sync_state', 'reviews', 'labels', 'events', 'follows', 'reactions', 'interests', 'mutes'] as $table) {
+        foreach (['items', 'sync_state', 'reviews', 'labels', 'events', 'preferences'] as $table) {
             if (!$schema->hasTable('leaflow_'.$table)) {
                 $this->error('Missing Leaflow tables. Run php flarum migrate.');
                 return 1;
             }
         }
-        if (!$schema->hasColumn('leaflow_reviews', 'project') || !$schema->hasColumn('leaflow_follows', 'attribution')) {
+        if (!$schema->hasColumn('leaflow_reviews', 'project') || !$schema->hasColumn('leaflow_events', 'state_key')) {
             $this->error('Outdated Leaflow schema. Run php flarum migrate.');
             return 1;
         }

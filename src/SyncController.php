@@ -48,7 +48,7 @@ final class SyncController implements RequestHandlerInterface
         }
 
         $signals = $retries = 0;
-        foreach (['leaflow_interests', 'leaflow_follows', 'leaflow_reactions', 'leaflow_mutes', 'leaflow_events'] as $table) {
+        foreach (['leaflow_preferences', 'leaflow_events'] as $table) {
             $jobs = $this->db->table($table)->where('dataset', $dataset)->whereNotNull('available');
             $signals += (clone $jobs)->count();
             $retries += $jobs->where('attempts', '>', 0)->count();

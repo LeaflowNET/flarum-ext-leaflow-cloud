@@ -52,7 +52,8 @@ leaflow-cloud:
     unauthorized: '换取新令牌后请求仍被拒绝，请检查服务账号。'
     credentials: '请先配置有效的 Leaflow 服务账号。'
     feed: '推荐信息流'
-    feed_help: '首次开启后会自动同步全部公开讨论的编号、标题、作者编号、发布时间、话题和标签。请先确认站点隐私说明已涵盖推荐和互动记录。'
+    feed_size: '建议有约 100 篇公开讨论并持续有互动后试用。小论坛可先用「最新回复」。关闭推荐不会删除云端已有数据。'
+    feed_help: '推荐需要向 Leaflow 上传数据。首次同步全部公开讨论的编号、标题、作者编号、发布时间、话题和标签，并记录用户编号或访客会话摘要、阅读和互动。推荐不上传正文。开启前请更新论坛隐私说明。'
     dataset: '推荐数据集'
     dataset_id: '推荐数据集 ID'
     dataset_help: '为这个论坛选择独立的数据集。只开内容审核时可跳过。'
@@ -74,7 +75,7 @@ leaflow-cloud:
     create_failed: '无法确认创建结果，请先刷新数据集列表，避免重复创建。'
     invalid_dataset: '开启推荐前，请选择、创建或填写有效的数据集 ID。'
     moderation: '异步内容审核'
-    moderation_help: '所选内容会在后台审核。新帖通过后公开，编辑通过后替换原文。包含受限版块的标题和正文，不含图片。'
+    moderation_help: '开启后，选定范围的标题、正文和规则会发送给 Leaflow 审核，包括受限版块的文本，不含图片文件。新帖通过后公开，编辑通过后替换原文。'
     worker_paused: '审核已暂停'
     worker_retry: '有任务正在重试'
     worker_busy: '正在审核'
@@ -121,7 +122,7 @@ leaflow-cloud:
     worker_help: '请让服务器每分钟运行一次 php flarum schedule:run，否则待审内容会一直等待。'
     default_sort: '将「为你推荐」设为首页默认排序'
     continuous: '读完回复后，继续下滚加载下一篇讨论'
-    signals: '插件同步公开讨论的变动和撤回、阅读时长、曝光、点击、读完、跳过、分享、回复、点赞、关注、忽略、屏蔽与撤销操作。登录时合并当前会话的访客记录，注销账号时请求清除当前数据集的推荐档案。'
+    signals: '登录时合并当前会话的访客记录。同步内容包括阅读时长、曝光、点击、读完、跳过、分享、回复事件、点赞、关注、忽略、屏蔽及撤销操作。注销账号时请求清除当前数据集的推荐档案。'
     sync_title: '讨论同步'
     sync_replay: '重新全量同步'
     sync_waiting: '等待调度'
@@ -186,16 +187,7 @@ leaflow-cloud:
     follow_failed: '关注状态未能保存，请重试。'
     for_you: '为你推荐'
     fallback: '推荐暂不可用，已显示最新回复。'
-    read_next: '下一篇推荐'
-    open: '进入讨论'
     continue: '继续下滚，阅读下一篇'
-    read_replies: '继续阅读回复'
     end: '已读完本次推荐'
     retry: '加载失败，点击重试'
-    recommended: 推荐
-    all: 全部讨论
-    more: 加载更多
-    replies: "{count} 条回复"
-    empty: 暂时没有更多推荐。
-    unavailable: 推荐服务暂时不可用。
     pending_edit: 修改已提交审核。通过前仍显示原内容。

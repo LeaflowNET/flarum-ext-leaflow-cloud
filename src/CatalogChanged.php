@@ -27,12 +27,9 @@ final class CatalogChanged
 
     public function invalidateTag(Tag $tag): void
     {
-        $this->db->table('leaflow_mutes')->whereIn('dimension', ['topics','tags'])
+        $this->db->table('leaflow_preferences')->whereIn('dimension', ['topics','tags'])
             ->where(fn ($q) => $q->where('target', $tag->id)
                 ->orWhereIn('target', fn ($children) => $children->from('tags')->select('id')->where('parent_id', $tag->id)))
-            ->update(['available' => time(), 'event' => bin2hex(random_bytes(16))]);
-        $this->db->table('leaflow_interests')->where('tag_id', $tag->id)
-            ->orWhereIn('tag_id', fn ($children) => $children->from('tags')->select('id')->where('parent_id', $tag->id))
             ->update(['available' => time(), 'event' => bin2hex(random_bytes(16))]);
         $this->db->table('leaflow_items')->whereIn('discussion_id', fn ($query) => $query
             ->from('discussion_tag')->select('discussion_id')->where('tag_id', $tag->id)

@@ -2,6 +2,19 @@
 
 一个扩展提供「为你推荐」和异步文本审核。可只开其中一项，也可同时开启。安装时两项默认关闭。后台和论坛提供简体中文、英文文案。
 
+## 开启前请先了解数据用途
+
+**推荐需要将数据发送至 Leaflow。** 安装扩展后，两项服务默认关闭。请先向用户说明数据用途、接收方和保留方式，更新论坛隐私说明，再按需开启。
+
+| 开启的功能 | 发送给 Leaflow 的数据 |
+| --- | --- |
+| 为你推荐 | 首次同步所有游客可见讨论的编号、标题、作者编号、发布时间、公开话题和标签，此后同步变更与撤回。还会发送用户编号或访客会话摘要，以及阅读时长、点击、点赞、回复事件、关注和屏蔽等互动。登录后合并同一会话的访客记录。推荐不上传正文、用户名或邮箱字段，但标题和标签可能包含个人信息。 |
+| 异步审核 | 按审核范围发送标题、正文、待审编辑和规则，包括受限版块的文本。版主反馈会发送判断和审核标识。只开推荐不会启用文本审核。 |
+
+关闭功能后会停止相应同步，已经发送的数据会留在云端。请在 Leaflow 项目中管理保留和删除。若不希望向外部服务发送讨论和行为数据，请保持推荐关闭。
+
+**多大的论坛适合开启推荐？** 建议积累约 100 篇公开讨论（默认列表的 5 页），并有持续互动后再试用。没有硬性门槛。内容不足一页或几乎没有互动时，先用「最新回复」即可。纯私密论坛没有可供推荐的公开讨论。大型论坛请先评估首次全量同步的流量、配额和费用。审核可以单独开启，不限论坛规模。
+
 ## 安装
 
 适用于 Flarum 2.x、PHP 8.3 以上且兼容当前论坛的 8.x 版本、Composer 2。PHP 需要 sodium 和 mbstring。请先备份数据库、composer.json 和 composer.lock。使用 HTTPS，站点公开目录应指向 Flarum 的 public 目录。
@@ -12,20 +25,20 @@
 
 ```sh
 composer config repositories.leaflow vcs https://github.com/LeaflowNET/flarum-ext-leaflow-cloud
-composer require leaflow/flarum-cloud:1.0.0
+composer require leaflow/flarum-cloud:1.0.1
 ```
 
 ### 使用本地 ZIP 安装
 
 这种方式需要 PHP CLI 的 zip 扩展。
 
-1. 下载 [1.0.0 安装包](https://github.com/LeaflowNET/flarum-ext-leaflow-cloud/releases/download/v1.0.0/leaflow-flarum-cloud-1.0.0.zip) 和 [SHA-256 校验文件](https://github.com/LeaflowNET/flarum-ext-leaflow-cloud/releases/download/v1.0.0/leaflow-flarum-cloud-1.0.0.zip.sha256)，放入论坛根目录的 `packages/` 文件夹。请保留原始文件名和 ZIP 压缩格式。这个目录用作 Composer 的 artifact 仓库，应位于网站公开目录之外。
+1. 下载 [1.0.1 安装包](https://github.com/LeaflowNET/flarum-ext-leaflow-cloud/releases/download/v1.0.1/leaflow-flarum-cloud-1.0.1.zip) 和 [SHA-256 校验文件](https://github.com/LeaflowNET/flarum-ext-leaflow-cloud/releases/download/v1.0.1/leaflow-flarum-cloud-1.0.1.zip.sha256)，放入论坛根目录的 `packages/` 文件夹。请保留原始文件名和 ZIP 压缩格式。这个目录用作 Composer 的 artifact 仓库，应位于网站公开目录之外。
 2. 在论坛根目录校验并安装。请使用发布页提供的安装包，GitHub 自动生成的源码压缩包缺少 Composer artifact 所需的版本信息。
 
 ```sh
-(cd packages && shasum -a 256 -c leaflow-flarum-cloud-1.0.0.zip.sha256) &&
+(cd packages && shasum -a 256 -c leaflow-flarum-cloud-1.0.1.zip.sha256) &&
 composer config repositories.leaflow artifact ./packages &&
-composer require leaflow/flarum-cloud:1.0.0
+composer require leaflow/flarum-cloud:1.0.1
 ```
 
 Linux 也可以用 `sha256sum -c` 校验。校验失败应停止安装。请保留本地仓库和 ZIP，便于按 lock 文件重新部署。
@@ -90,6 +103,6 @@ Linux 也可以用 `sha256sum -c` 校验。校验失败应停止安装。请保�
 
 ## 升级与卸载
 
-升级前先备份数据库、私有凭据和 Composer 文件。等同步和审核队列完成。如果使用本地 ZIP 安装，请先将新版 ZIP 放入同一仓库并校验文件。依次运行 `composer require leaflow/flarum-cloud:新版本号`、`php flarum migrate`、`php flarum cache:clear`，按站点部署流程重启常驻进程。最后用诊断命令和后台状态确认。回滚请使用配套备份恢复代码与数据库，不要在生产库直接重置迁移。
+升级前先备份数据库、私有凭据和 Composer 文件。等同步和审核队列完成。由 1.0.0 升级时，请在维护窗口暂停写入和后台任务，迁移结束后恢复。如果使用本地 ZIP 安装，请先将新版 ZIP 放入同一仓库并校验文件。依次运行 `composer require leaflow/flarum-cloud:新版本号`、`php flarum migrate`、`php flarum cache:clear`，按站点部署流程重启常驻进程。最后用诊断命令和后台状态确认。回滚请使用配套备份恢复代码与数据库，不要在生产库直接重置迁移。
 
 临时停用会保留配置、凭据和本地队列。永久卸载前请处理待审帖、清空待同步任务、关闭两项功能并在后台移除凭据，再禁用扩展并在 Flarum 执行清除扩展数据，最后运行 `composer remove leaflow/flarum-cloud`。清除扩展数据会不可逆地删除插件表、设置、待审编辑及后台凭据。环境变量配置的文件需由站点维护者另行处理。停用和卸载均不会删除云端数据集或撤销服务账号，请在 Leaflow 项目中单独管理这些数据和权限。

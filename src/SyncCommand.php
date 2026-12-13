@@ -13,7 +13,7 @@ final class SyncCommand extends AbstractCommand
     private int $sent = 0;
     private int $removed = 0;
 
-    public function __construct(private Options $options, private Cloud $cloud, private ConnectionInterface $db, private Reactions $reactions, private Taxonomy $taxonomy, private Interests $interests, private EventDelivery $delivery)
+    public function __construct(private Options $options, private Cloud $cloud, private ConnectionInterface $db, private Taxonomy $taxonomy, private Preferences $preferences, private EventDelivery $delivery)
     {
         parent::__construct();
     }
@@ -133,10 +133,9 @@ final class SyncCommand extends AbstractCommand
             }, 'discussions.id', 'id');
 
             if ($complete) {
-                $this->reactions->send();
                 if ($this->active()) {
                     $this->delivery->run();
-                    $this->interests->send($this->dataset);
+                    $this->preferences->send($this->dataset);
                 }
                 $this->progress()->update(['state' => 'done', 'completed' => time(), 'replay' => false,
                     'audited' => $audit || $full ? time() : $status->audited, 'error' => 0]);

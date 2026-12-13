@@ -1,21 +1,13 @@
 import installFollowing from './following';
 import { sourceFor, noteEngagement } from './visits';
-import { openRecommendation, watchImpression, uuid } from './feedback';
 import installReading from './reading';
 import app from 'flarum/forum/app';
-import Extend from 'flarum/common/extenders';
-import { extend as decorate, override } from 'flarum/common/extend';
+import { override } from 'flarum/common/extend';
 import Discussion from 'flarum/common/models/Discussion';
 import Post from 'flarum/common/models/Post';
 import PostComponent from 'flarum/forum/components/Post';
 import Component from 'flarum/common/Component';
-import Page from 'flarum/common/components/Page';
-import PageStructure from 'flarum/forum/components/PageStructure';
-import IndexSidebar from 'flarum/forum/components/IndexSidebar';
-import Link from 'flarum/common/components/Link';
-import LinkButton from 'flarum/common/components/LinkButton';
 import Button from 'flarum/common/components/Button';
-import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import extractText from 'flarum/common/utils/extractText';
 
 const t = (key, args) => app.translator.trans('leaflow-cloud.forum.' + key, args);
@@ -27,67 +19,6 @@ function send(path, body) {
     errorHandler: () => true,
   });
 }
-
-class FeedPage extends Page {
-  oninit(vnode) {
-    super.oninit(vnode);
-    this.bodyClass = 'App--index';
-    app.setTitle(extractText(t('recommended')));
-    this.items = [];
-    if (!app.forum.attribute('leaflowFeed')) {
-      this.failed = true;
-      return;
-    }
-    this.session = uuid();
-    this.load();
-  }
-
-  async load() {
-    if (this.loading) return;
-    this.loading = true;
-    this.failed = false;
-    try {
-      const page = await send('feed', { session: this.session });
-      const fresh = page.items.filter((row) => !this.items.some((old) => old.id === row.id));
-      this.items.push(...fresh);
-      this.more = fresh.length > 0 && page.more !== false;
-    } catch {
-      this.failed = true;
-    } finally {
-      this.loading = false;
-      m.redraw();
-    }
-  }
-
-  view() {
-    return (
-      <PageStructure className="IndexPage" sidebar={() => <IndexSidebar />}>
-        <section className="LeaflowFeed">
-          <h2>{t('recommended')}</h2>
-          <ul>
-            {this.items.map((row) => (
-              <li key={row.id} data-receipt={row.receipt} oncreate={v => { v.state.observer = watchImpression(v.dom, row.receipt); }} onremove={v => v.state.observer?.disconnect()}>
-                <Link href={app.route('discussion', { id: row.slug })} onclick={() => openRecommendation(row.id, row.receipt)}>
-                  <strong>{row.title}</strong>
-                  <span>{t('replies', { count: row.replies })}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {this.loading ? <LoadingIndicator display="block" /> :
-            this.failed || !this.items.length ? (
-              <div className="Placeholder">
-                <p>{t(this.failed ? 'unavailable' : 'empty')}</p>
-                <LinkButton className="Button" href={app.route('index')}>{t('all')}</LinkButton>
-              </div>
-            ) : this.more && <Button className="Button" onclick={() => this.load()}>{t('more')}</Button>}
-        </section>
-      </PageStructure>
-    );
-  }
-}
-
-export const extend = [new Extend.Routes().add('leaflow.recommended', '/recommended', FeedPage)];
 
 app.initializers.add('leaflow-cloud', () => {
   app.beforeMount(installReading);
@@ -117,11 +48,6 @@ app.initializers.add('leaflow-cloud', () => {
       });
     });
   }
-  decorate(IndexSidebar.prototype, 'navItems', function (items) {
-    if (app.forum.attribute('leaflowFeed')) {
-      items.add('leaflow', <LinkButton href={app.route('leaflow.recommended')} icon="fas fa-leaf">{t('recommended')}</LinkButton>, 90);
-    }
-  });
 });
 
 class CheckFeedback extends Component {

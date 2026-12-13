@@ -4,7 +4,7 @@ if (PHP_SAPI !== 'cli') exit(1);
 chdir(dirname(__DIR__));
 $version = $argv[1] ?? '';
 if (!preg_match('/^\d+\.\d+\.\d+(?:-(?:alpha|beta|RC)\d+)?$/D', $version)) {
-    throw new InvalidArgumentException('Usage: php tools/package.php 1.0.0 [output-directory]');
+    throw new InvalidArgumentException('Usage: php tools/package.php 1.0.1 [output-directory]');
 }
 date_default_timezone_set('UTC');
 $dir = $argv[2] ?? 'releases';

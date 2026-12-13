@@ -1,7 +1,7 @@
 {
     "name": "leaflow/flarum-cloud",
     "type": "flarum-extension",
-    "description": "Independent Leaflow recommendations and content moderation for Flarum.",
+    "description": "启用推荐将向 Leaflow 上传公开讨论元数据和用户互动，启用审核将上传所选文本。两项默认关闭。 Recommendations send public discussion metadata and user activity to Leaflow. Moderation sends selected text. Both are off by default.",
     "license": "proprietary",
     "homepage": "https://leaflow.cloud",
     "keywords": ["flarum", "recommendations", "moderation", "leaflow"],
