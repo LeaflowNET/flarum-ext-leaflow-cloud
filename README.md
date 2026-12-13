@@ -2,29 +2,44 @@
 
 一个扩展提供「为你推荐」和异步文本审核。可只开其中一项，也可同时开启。安装时两项默认关闭。后台和论坛提供简体中文、英文文案。
 
-## 安装 ZIP
+## 安装
 
-适用于 Flarum 2.x、PHP 8.3 以上且兼容当前论坛的 8.x 版本、Composer 2。PHP 需要 sodium 和 mbstring。Composer 读取本地 ZIP 还需要 CLI 的 zip 扩展。请先备份数据库、composer.json 和 composer.lock。使用 HTTPS，站点公开目录应指向 Flarum 的 public 目录。
+适用于 Flarum 2.x、PHP 8.3 以上且兼容当前论坛的 8.x 版本、Composer 2。PHP 需要 sodium 和 mbstring。请先备份数据库、composer.json 和 composer.lock。使用 HTTPS，站点公开目录应指向 Flarum 的 public 目录。
 
-1. 将收到的 ZIP 与对应的 .sha256 放到论坛根目录的 `packages/` 文件夹。保留 ZIP 压缩状态。该文件夹用于 Composer 的 artifact 仓库，请放在网站公开目录之外。
-2. 在论坛根目录校验并安装。下例使用 1.0.0-RC1，其他版本请替换文件名和版本号。
+在论坛根目录选择以下一种方式安装，再到后台启用。两种方式都包含编译好的前端，无需安装 Node.js。
+
+### 通过 GitHub 安装
 
 ```sh
-(cd packages && shasum -a 256 -c leaflow-flarum-cloud-1.0.0-RC1.zip.sha256)
-composer config repositories.leaflow artifact ./packages
-composer require leaflow/flarum-cloud:1.0.0-RC1
+composer config repositories.leaflow vcs https://github.com/LeaflowNET/flarum-ext-leaflow-cloud
+composer require leaflow/flarum-cloud:1.0.0
 ```
 
-Linux 也可以用 `sha256sum -c` 校验。校验失败应停止安装。请保留本地仓库和 ZIP，便于按 lock 文件重新部署。安装包已包含编译好的前端，无需 Node.js 或开发论坛。此候选版本使用本地 Composer 仓库安装。
+### 使用本地 ZIP 安装
 
-3. 进入 Flarum 后台。在「扩展」中先启用 Tags、Likes、Subscriptions、Flags、Approval，再启用 Leaflow Cloud。Composer 会安装这五个依赖，已有安装可直接启用。Flarum GDPR 为可选联动。若已启用全部依赖，也可运行 `php flarum extension:enable leaflow-cloud`。
-4. 确认服务器每分钟调度 Flarum。已有任务可直接复用。把下方示例路径换成真实的论坛和 PHP 绝对路径，使用与网站相同的运行用户。
+这种方式需要 PHP CLI 的 zip 扩展。
+
+1. 下载 [1.0.0 安装包](https://github.com/LeaflowNET/flarum-ext-leaflow-cloud/releases/download/v1.0.0/leaflow-flarum-cloud-1.0.0.zip) 和 [SHA-256 校验文件](https://github.com/LeaflowNET/flarum-ext-leaflow-cloud/releases/download/v1.0.0/leaflow-flarum-cloud-1.0.0.zip.sha256)，放入论坛根目录的 `packages/` 文件夹。请保留原始文件名和 ZIP 压缩格式。这个目录用作 Composer 的 artifact 仓库，应位于网站公开目录之外。
+2. 在论坛根目录校验并安装。请使用发布页提供的安装包，GitHub 自动生成的源码压缩包缺少 Composer artifact 所需的版本信息。
+
+```sh
+(cd packages && shasum -a 256 -c leaflow-flarum-cloud-1.0.0.zip.sha256) &&
+composer config repositories.leaflow artifact ./packages &&
+composer require leaflow/flarum-cloud:1.0.0
+```
+
+Linux 也可以用 `sha256sum -c` 校验。校验失败应停止安装。请保留本地仓库和 ZIP，便于按 lock 文件重新部署。
+
+## 启用与调度
+
+1. 进入 Flarum 后台。在「扩展」中先启用 Tags、Likes、Subscriptions、Flags、Approval，再启用 Leaflow Cloud。Composer 会安装这五个依赖，已有安装可直接启用。Flarum GDPR 为可选联动。若已启用全部依赖，也可运行 `php flarum extension:enable leaflow-cloud`。
+2. 确认服务器每分钟调度 Flarum。已有任务可直接复用。把下方示例路径换成真实的论坛和 PHP 绝对路径，使用与网站相同的运行用户。
 
 ```cron
 * * * * * cd /srv/flarum && /usr/bin/php flarum schedule:run
 ```
 
-5. 在「扩展 → Leaflow Cloud」按下表配置服务账号，选择需要的功能并保存。首次启用推荐会自动开始同步公开讨论。启用前应确认论坛隐私告知、数据处理要求及服务费用。
+3. 在「扩展 → Leaflow Cloud」按下表配置服务账号，选择需要的功能并保存。首次启用推荐会自动开始同步公开讨论。启用前应确认论坛隐私告知、数据处理要求及服务费用。
 
 ## 连接 Leaflow
 
@@ -75,6 +90,6 @@ Linux 也可以用 `sha256sum -c` 校验。校验失败应停止安装。请保�
 
 ## 升级与卸载
 
-升级前先备份数据库、私有凭据和 Composer 文件。等同步和审核队列完成后，将新版 ZIP 放入同一仓库，校验文件，运行 `composer require leaflow/flarum-cloud:新版本号`、`php flarum migrate`、`php flarum cache:clear`，按站点部署流程重启常驻进程。最后用诊断命令和后台状态确认。回滚请使用配套备份恢复代码与数据库，不要在生产库直接重置迁移。
+升级前先备份数据库、私有凭据和 Composer 文件。等同步和审核队列完成。如果使用本地 ZIP 安装，请先将新版 ZIP 放入同一仓库并校验文件。依次运行 `composer require leaflow/flarum-cloud:新版本号`、`php flarum migrate`、`php flarum cache:clear`，按站点部署流程重启常驻进程。最后用诊断命令和后台状态确认。回滚请使用配套备份恢复代码与数据库，不要在生产库直接重置迁移。
 
 临时停用会保留配置、凭据和本地队列。永久卸载前请处理待审帖、清空待同步任务、关闭两项功能并在后台移除凭据，再禁用扩展并在 Flarum 执行清除扩展数据，最后运行 `composer remove leaflow/flarum-cloud`。清除扩展数据会不可逆地删除插件表、设置、待审编辑及后台凭据。环境变量配置的文件需由站点维护者另行处理。停用和卸载均不会删除云端数据集或撤销服务账号，请在 Leaflow 项目中单独管理这些数据和权限。
