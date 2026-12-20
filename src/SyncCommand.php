@@ -99,7 +99,7 @@ final class SyncCommand extends AbstractCommand
                     $item = [
                         'title' => mb_substr(trim(str_replace(["\0", "\r", "\n"], ' ', $discussion->title)), 0, 200),
                         'published_at' => $discussion->created_at->toAtomString(),
-                        'public' => true,
+                        'status' => 'listed',
                     ];
                     $item += $metadata[$id] ?? [];
                     if ($discussion->user_id) {

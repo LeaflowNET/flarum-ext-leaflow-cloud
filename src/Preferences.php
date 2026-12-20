@@ -89,7 +89,8 @@ final class Preferences
             // PUT replaces the whole profile, including preferences set outside Flarum.
             $source = $this->cloud->recommendation($dataset, 'GET', $path.'preferences');
             $prefs = [];
-            foreach (['preferred_topics', 'preferred_tags', 'blocked_topics', 'blocked_tags', 'blocked_authors'] as $key) {
+            foreach (['preferred_topics', 'preferred_tags', 'blocked_topics', 'blocked_tags', 'blocked_authors', 'preferred_languages'] as $key) {
+                if ($key === 'preferred_languages' && !array_key_exists($key, $source)) continue;
                 $values = $source[$key] ?? ($key === 'blocked_authors' ? [] : null);
                 if (!is_array($values) || !array_is_list($values)) throw new RuntimeException('Incomplete preferences');
                 $prefs[$key] = array_values(array_unique(array_merge(

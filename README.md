@@ -25,20 +25,20 @@
 
 ```sh
 composer config repositories.leaflow vcs https://github.com/LeaflowNET/flarum-ext-leaflow-cloud
-composer require leaflow/flarum-cloud:1.0.1
+composer require leaflow/flarum-cloud:1.0.2
 ```
 
 ### 使用本地 ZIP 安装
 
 这种方式需要 PHP CLI 的 zip 扩展。
 
-1. 下载 [1.0.1 安装包](https://github.com/LeaflowNET/flarum-ext-leaflow-cloud/releases/download/v1.0.1/leaflow-flarum-cloud-1.0.1.zip) 和 [SHA-256 校验文件](https://github.com/LeaflowNET/flarum-ext-leaflow-cloud/releases/download/v1.0.1/leaflow-flarum-cloud-1.0.1.zip.sha256)，放入论坛根目录的 `packages/` 文件夹。请保留原始文件名和 ZIP 压缩格式。这个目录用作 Composer 的 artifact 仓库，应位于网站公开目录之外。
+1. 下载 [1.0.2 安装包](https://github.com/LeaflowNET/flarum-ext-leaflow-cloud/releases/download/v1.0.2/leaflow-flarum-cloud-1.0.2.zip) 和 [SHA-256 校验文件](https://github.com/LeaflowNET/flarum-ext-leaflow-cloud/releases/download/v1.0.2/leaflow-flarum-cloud-1.0.2.zip.sha256)，放入论坛根目录的 `packages/` 文件夹。请保留原始文件名和 ZIP 压缩格式。这个目录用作 Composer 的 artifact 仓库，应位于网站公开目录之外。
 2. 在论坛根目录校验并安装。请使用发布页提供的安装包，GitHub 自动生成的源码压缩包缺少 Composer artifact 所需的版本信息。
 
 ```sh
-(cd packages && shasum -a 256 -c leaflow-flarum-cloud-1.0.1.zip.sha256) &&
+(cd packages && shasum -a 256 -c leaflow-flarum-cloud-1.0.2.zip.sha256) &&
 composer config repositories.leaflow artifact ./packages &&
-composer require leaflow/flarum-cloud:1.0.1
+composer require leaflow/flarum-cloud:1.0.2
 ```
 
 Linux 也可以用 `sha256sum -c` 校验。校验失败应停止安装。请保留本地仓库和 ZIP，便于按 lock 文件重新部署。
@@ -73,7 +73,7 @@ Linux 也可以用 `sha256sum -c` 校验。校验失败应停止安装。请保�
 
 ## 推荐及数据范围
 
-- 自动分批同步游客可见的公开讨论。发送讨论 ID、标题、作者 ID、发布时间、公开话题与标签、公开状态和版本。推荐目录不含正文、用户名或邮箱。数据集每分钟检查新增、变更、隐藏、删除和可见性，另有定期全量校验。后台可查看已同步、待同步、待撤回明细和失败重试数，也可重新全量同步。
+- 自动分批同步游客可见的公开讨论。发送讨论 ID、标题、作者 ID、发布时间、公开话题与标签、分发状态和版本。推荐目录不含正文、用户名或邮箱。数据集每分钟检查新增、变更、隐藏、删除和可见性，另有定期全量校验。后台可查看已同步、待同步、待撤回明细和失败重试数，也可重新全量同步。
 - 首个公开顶级主标签作为 topic，子分类、其他主标签和普通标签作为 tags，最多 32 个。跳过受限、隐藏的标签及其子标签。无分类的讨论不推测话题。
 - 「为你推荐」可作首页默认排序。首页沿用 Flarum 分页大小，默认 20 条，上游每批最多 50 条。未展示的候选会留给下一页，展示前重新检查可见性。刷新首页时换用新的推荐会话。首屏为空或服务不可用时回退到论坛普通列表。搜索和筛选保留原有行为。连续阅读在末楼下方再次向下滚动或点按钮后打开下一篇原生讨论，后退可返回。
 - 登录用户使用内部编号，游客使用会话 ID 的摘要。登录时合并同一会话中已记录的访客互动。删除账号或收到 GDPR 擦除事件时清理本地待发互动，并将当前数据集的档案清除请求排入队列。实际发送要求推荐开启、目标数据集仍在使用且调度正常。退出登录不会删除档案。
